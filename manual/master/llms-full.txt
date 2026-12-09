@@ -852,6 +852,7 @@ ScyllaDB Maintenance Procedures
 
 * [Repair](https://docs.scylladb.com/manual/master/operating-scylla/procedures/maintenance/repair.md)
 * [Automatic Scrub](https://docs.scylladb.com/manual/master/operating-scylla/procedures/maintenance/automatic-scrub.md)
+* [Disabling Tablet Background Operations](https://docs.scylladb.com/manual/master/operating-scylla/procedures/maintenance/tablet-background-operations.md)
 
 
 # index.md
@@ -1583,6 +1584,15 @@ Log into one of the nodes in the cluster to collect the following information:
 > * endpoint_snitch - `grep endpoint_snitch /etc/scylla/scylla.yaml`
 > * ScyllaDB version - `scylla --version`
 > * Authenticator - `grep authenticator /etc/scylla/scylla.yaml`
+
+### Disable Tablet Splits and Merges
+
+In keyspaces which use tablets, adding nodes often triggers tablet splits,
+because the added capacity allows more tablets per table. The splits slow down
+the tablet migrations which balance the load onto the new nodes. Consider
+disabling tablet splits and merges before adding the nodes, and enabling them
+again after the cluster is balanced. See
+[Disabling Tablet Background Operations](https://docs.scylladb.com/manual/master/operating-scylla/procedures/maintenance/tablet-background-operations.md).
 
 <a id="add-node-to-cluster-procedure"></a>
 
@@ -4627,6 +4637,7 @@ If `--nowait` flag is not set, the command relies on `user_task_ttl` internally.
 nodetool [(-h <host> | --host <host>)] [(-p <port> | --port <port>)] cluster backup
             [--keyspaces <keyspace>]...
             [--table <table>[,<table>...]]
+            [--tables <keyspace>[:<table>[,<table>...]]]...
             [(-s <snapshot> | --snapshot <snapshot>)]
             (-l | --location) <dc>,<endpoint>,<bucket>[,<prefix>]
             [(-l | --location) <dc2>,<endpoint2>,<bucket2>[,<prefix2>]]...
@@ -4648,8 +4659,9 @@ ScyllaDB nodetool cluster backup command supports the following options:
 
   #### CAUTION
   If the snapshot already exists, it is not extended to the selected tables. Select only the keyspaces and tables
-  that the snapshot includes: a selected table that is not in the snapshot is backed up with a manifest that lists no SSTables,
-  and the backup still reports success.
+  that the snapshot includes. A table named with `--table` or `--tables` must be in the snapshot, or the backup fails
+  without uploading anything. A table selected through its keyspace is not checked: if it is not in the snapshot,
+  it is backed up with a manifest that lists no SSTables, and the backup still reports success.
 
   #### WARNING
   Do not back up a snapshot again to a location it was already backed up to successfully.
@@ -4674,6 +4686,14 @@ ScyllaDB nodetool cluster backup command supports the following options:
   For example:
   ```default
   nodetool cluster backup --location dc1,s3.us-east-2.amazonaws.com,bucket-foo,backups/mysnapshot --snapshot mysnapshot --keyspaces mykeyspace --table team_roster
+  ```
+- `--tables` backs up tables from any number of keyspaces, as `<keyspace>[:<table>[,<table>...]]`. Repeat it for each keyspace.
+  A keyspace given without tables selects all of its tables. This option cannot be combined with `--keyspaces` or `--table`.
+  If the snapshot already exists, every table named explicitly must be in it, or the backup fails.
+
+  For example, to back up two tables of `mykeyspace` and all tables of `yourkeyspace` from one snapshot:
+  ```default
+  nodetool cluster backup --location dc1,s3.us-east-2.amazonaws.com,bucket-foo,backups/mysnapshot --snapshot mysnapshot --tables mykeyspace:team_roster,team_players --tables yourkeyspace
   ```
 - `--move-files` moves the SSTable files instead of copying them: each node deletes the SSTable files it uploaded from its local disk.
 - `--nowait` returns the ID of the backup task immediately, without waiting for the backup to finish. Use the [nodetool tasks](https://docs.scylladb.com/manual/master/operating-scylla/nodetool-commands/tasks/index.md)
@@ -4845,6 +4865,20 @@ Repeat the `--location` option for each datacenter the keyspace replicates to. I
 so the first command is optional. A backup that failed part-way can be run again with the same parameters; SSTables that were already uploaded are skipped.
 With `--move-files`, each node deletes the SSTable files it uploaded from its local disk. Unlike the per-node backup, the other snapshot files,
 such as `manifest.json` and `schema.cql`, stay in the snapshot directory until the snapshot is cleared.
+
+To snapshot and back up tables from several keyspaces together, select them with `--tables <keyspace>[:<table>[,<table>...]]`
+instead of the list of keyspaces, once per keyspace. A keyspace given without tables selects all of its tables:
+
+```shell
+nodetool cluster snapshot --tag mysnapshot --tables mykeyspace:team_roster,team_players --tables otherkeyspace
+nodetool cluster backup --location mydc,s3.us-east-2.amazonaws.com,bucket-foo,backups/mysnapshot --snapshot mysnapshot \
+  --tables mykeyspace:team_roster,team_players --tables otherkeyspace
+```
+
+When the snapshot already exists, each table named explicitly must be in it, or the backup fails without uploading anything.
+The REST API equivalents, `POST /storage_service/tablets/snapshots` and `POST /storage_service/tablets/backup`, take the
+same selection as a `tables` list in the JSON request body, with one `{"keyspace": ..., "table": ...}` entry per table
+(`table` omitted to select a whole keyspace).
 
 To restore, see [Restore a cluster backup](https://docs.scylladb.com/manual/master/operating-scylla/procedures/backup-restore/restore.md#restore-cluster-backup).
 
@@ -10195,6 +10229,61 @@ This lets a restore tool restore the configuration separately from the schema, f
 after the data is restored, without parsing CQL. The rows hold every stored value, including options
 the target cluster may not support; replaying such a statement fails instead of losing the value silently. See [DESCRIBE SCHEMA](https://docs.scylladb.com/manual/master/cql/describe-schema.md).
 
+<a id="cql-cluster-config-initial"></a>
+
+## Configuring a new cluster before it starts
+
+A new cluster can be created with its configuration already in place, so that no node serves
+clients with a default that was meant to be replaced. Write the statements to a file:
+
+```cql
+-- initial.cql
+ALTER CLUSTER WITH tablets_per_shard_goal = 200;
+ALTER CLUSTER WITH auto_repair_enabled = true;
+```
+
+and name the file on every node, in `scylla.yaml` or on the command line:
+
+```yaml
+initial_cluster_config_file: /etc/scylla/initial.cql
+```
+
+```console
+scylla --initial-cluster-config-file /etc/scylla/initial.cql
+```
+
+The file accepts `ALTER CLUSTER`, `ALTER DATACENTER` and `ALTER RACK` statements that set a
+value. `ALTER NODE`, `= NULL`, any other statement, and setting the same option twice at the
+same scope are rejected.
+
+A datacenter or rack does not have to exist yet, so its name is not checked: a value set for a
+misspelled name is stored and never used. As everywhere in CQL, an unquoted name is converted to
+lowercase; write `ALTER DATACENTER "DC1" WITH ...` for a datacenter named `DC1`.
+
+The initial configuration is used once, by the node that creates the cluster:
+
+* The node that creates the cluster stores the settings as part of creating it. They are in
+  effect when the node starts serving clients, and every node that joins later receives them
+  with the rest of the cluster’s configuration.
+* A node that joins an existing cluster, and a node that restarts, ignore their own initial
+  configuration. The same file can therefore be given to every node; it does not matter which
+  node creates the cluster.
+* The node that creates the cluster does not start with an invalid initial configuration. A node
+  that joins an existing cluster starts and logs a warning about it.
+
+After the cluster is created, change its configuration with CQL. Editing the file has no effect.
+A node that has an initial configuration which differs from the one the cluster was created with
+logs a warning at startup that shows both. The two are compared as text, in the form ScyllaDB
+stores values in; if a later version stores an option’s value in another form, the warning also
+appears for a file that was not edited. A cluster that was created by a ScyllaDB version without
+this feature has no record of an initial configuration, so a node of it that sets the parameter
+logs a warning on every start that the cluster has no such record; remove the parameter to silence
+it. The configuration the cluster was created with can be read from any node:
+
+```cql
+SELECT value FROM system.scylla_local WHERE key = 'initial_cluster_config';
+```
+
 <a id="cql-cluster-config-options"></a>
 
 ## Available options
@@ -15365,6 +15454,16 @@ through CQL and are automatically applied by all nodes in the cluster. See
 ### auth_superuser_salted_password
 
 > Initial authentication super user salted password. Create using mkpassword or similar. The hashing algorithm used must be available on the node host.     Ignored if authentication tables already contain a super user password.
+
+> * **Type:** `std::string`
+> * **Default value:** `""`
+> * Liveness: `False`
+
+<a id="confprop-initial-cluster-config-file"></a>
+
+### initial_cluster_config_file
+
+> A file with the cluster config a new cluster is created with: ALTER CLUSTER, ALTER DATACENTER and ALTER RACK statements separated by semicolons.     Used only by the node that creates the cluster, which stores the settings before any node serves clients.     Ignored by a node that joins an existing cluster and on every later start; change the configuration of an existing cluster with CQL.     A node whose initial config differs from the one the cluster was created with logs a warning.
 
 > * **Type:** `std::string`
 > * **Default value:** `""`
@@ -41088,6 +41187,7 @@ or if a snapshot with the same name already exists on the node that runs the com
 nodetool [(-h <host> | --host <host>)] [(-p <port> | --port <port>)] cluster snapshot
             [(-t <tag> | --tag <tag>)]
             [--table <table>[,<table>...]]
+            [--tables <keyspace>[:<table>[,<table>...]]]...
             [<keyspace>...]
 ```
 
@@ -41105,6 +41205,13 @@ ScyllaDB nodetool cluster snapshot command supports the following options:
   For example:
   ```default
   nodetool cluster snapshot --table team_roster,team_players mykeyspace
+  ```
+- `--tables` takes the snapshot of tables from any number of keyspaces, as `<keyspace>[:<table>[,<table>...]]`. Repeat it for each keyspace.
+  A keyspace given without tables selects all of its tables. This option cannot be combined with `--table` or with a list of keyspaces.
+
+  For example, to take one snapshot of two tables of `mykeyspace` and all tables of `yourkeyspace`:
+  ```default
+  nodetool cluster snapshot --tag mysnapshot --tables mykeyspace:team_roster,team_players --tables yourkeyspace
   ```
 - `keyspaces` takes the snapshot of a specific keyspace, or of a list of space-delimited keyspace names. If no keyspace is specified,
   the command includes all keyspaces, including the system keyspaces, which use local replication, so it fails. Always specify the keyspaces.
@@ -44518,17 +44625,17 @@ nodetool <options> stop -- <compaction_type>
 
 Supported compaction types:
 
-| Type                | Stops                                                                                                                                            |
-|---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|
-| `COMPACTION`        | Regular (automatic) compactions and major compactions                                                                                            |
-| `REGULAR`           | Regular (automatic) compactions only                                                                                                             |
-| `MAJOR`             | Major compactions only                                                                                                                           |
-| `CLEANUP`           | Cleanup compactions (see [nodetool cleanup](https://docs.scylladb.com/manual/master/operating-scylla/nodetool-commands/cleanup.md))              |
-| `SCRUB`             | Scrub compactions (see [nodetool scrub](https://docs.scylladb.com/manual/master/operating-scylla/nodetool-commands/scrub.md))                    |
-| `UPGRADE`           | SSTable upgrades (see [nodetool upgradesstables](https://docs.scylladb.com/manual/master/operating-scylla/nodetool-commands/upgradesstables.md)) |
-| `RESHAPE`           | Reshape compactions                                                                                                                              |
-| `SPLIT`             | Tablet split compactions                                                                                                                         |
-| `REWRITE_COMPONENT` | SSTable component rewrites                                                                                                                       |
+| Type                | Stops                                                                                                                                                                                                                                                                                                                                               |
+|---------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `COMPACTION`        | Regular (automatic) compactions and major compactions                                                                                                                                                                                                                                                                                               |
+| `REGULAR`           | Regular (automatic) compactions only                                                                                                                                                                                                                                                                                                                |
+| `MAJOR`             | Major compactions only                                                                                                                                                                                                                                                                                                                              |
+| `CLEANUP`           | Cleanup compactions (see [nodetool cleanup](https://docs.scylladb.com/manual/master/operating-scylla/nodetool-commands/cleanup.md))                                                                                                                                                                                                                 |
+| `SCRUB`             | Scrub compactions (see [nodetool scrub](https://docs.scylladb.com/manual/master/operating-scylla/nodetool-commands/scrub.md))                                                                                                                                                                                                                       |
+| `UPGRADE`           | SSTable upgrades (see [nodetool upgradesstables](https://docs.scylladb.com/manual/master/operating-scylla/nodetool-commands/upgradesstables.md))                                                                                                                                                                                                    |
+| `RESHAPE`           | Reshape compactions                                                                                                                                                                                                                                                                                                                                 |
+| `SPLIT`             | Tablet split compactions. ScyllaDB restarts a stopped split compaction<br/>while the table still needs to be split. To prevent that, disable tablet<br/>splits and merges first, see<br/>[Disabling Tablet Background Operations](https://docs.scylladb.com/manual/master/operating-scylla/procedures/maintenance/tablet-background-operations.md). |
+| `REWRITE_COMPONENT` | SSTable component rewrites                                                                                                                                                                                                                                                                                                                          |
 
 Stopping a compaction by id (`--id <id>`) is not implemented.
 
@@ -45024,6 +45131,140 @@ Keyspace : keyspace1
 [Nodetool Reference](https://docs.scylladb.com/manual/master/operating-scylla/nodetool.md)
 
 
+# tablet-background-operations.md
+
+# Disabling Tablet Background Operations
+
+ScyllaDB migrates tablets in the background to balance the load, and splits
+and merges tablets to change the number of tablets of a table, see
+[Data Distribution with Tablets](https://docs.scylladb.com/manual/master/architecture/tablets.md). You can disable
+these operations with the REST API.
+
+The settings described on this page apply to the whole cluster and are kept
+across node restarts. Run each command on any one node. There is no need to
+repeat it on other nodes.
+
+## Tablet load balancing
+
+The tablet load balancer migrates tablets between nodes, and between the
+shards of a node, to keep the load balanced. To disable it:
+
+```console
+curl -X POST "http://127.0.0.1:10000/storage_service/tablets/balancing?enabled=false"
+```
+
+Disabling stops the following actions:
+
+* Migrating tablets between nodes to balance the load. A node added to the
+  cluster does not take over its share of tablets until load balancing is
+  enabled again.
+* Migrating tablets between the shards of a node.
+* Starting and completing tablet splits and merges, and scheduling the tablet
+  migrations which prepare a merge. A split or a merge which is in progress
+  is not cancelled. It completes after load balancing is enabled again.
+
+Tablet migrations which move tablets away from a node which is being
+decommissioned, removed or replaced are not affected, and ScyllaDB keeps
+scheduling tablet repairs.
+
+The command returns after the tablet migrations and tablet repairs which are
+in progress have finished, which can take a long time. To limit the wait, pass
+a grace period:
+
+```console
+curl -X POST "http://127.0.0.1:10000/storage_service/tablets/balancing?enabled=false&grace_period_in_seconds=60"
+```
+
+After the grace period, ScyllaDB cancels the tablet migrations and tablet
+repairs which are still in progress and can still be cancelled. The command
+waits for the others, and for the migrations which move tablets away from a
+node.
+
+Without the `grace_period_in_seconds` parameter, the grace period is the
+value of the `tablet_transition_abort_grace_period_in_seconds` configuration
+option. The default is 0, which cancels nothing.
+
+To enable load balancing again:
+
+```console
+curl -X POST "http://127.0.0.1:10000/storage_service/tablets/balancing?enabled=true"
+```
+
+## Tablet splits and merges
+
+Splits and merges involve the following work:
+
+* A split runs SSTable compaction on every replica of the tablet, to
+  segregate the data which belongs to each of the post-split tablets into
+  separate SSTables.
+* A merge migrates the replicas of adjacent tablets so that they are
+  co-located on the same shard. Finalizing the merge after that is a quick
+  metadata operation.
+
+A split is a long and resource-heavy operation, which slows down other
+maintenance operations. For example, scaling out often triggers splits,
+because the added capacity allows more tablets per table. These splits slow
+down the tablet migrations which balance the load onto the new nodes. You may
+want to disable splits and merges before starting a scale-out, and enable them
+again after the cluster is balanced. You may also want to disable them when
+the cluster is short on CPU, I/O or disk space.
+
+To prevent ScyllaDB from starting new splits and merges, and from completing
+the ones in progress, for all tables:
+
+```console
+curl -X POST "http://127.0.0.1:10000/storage_service/tablets/resize?enabled=false"
+```
+
+Disabling stops the following actions, for all tables:
+
+* Starting a split or a merge. This includes a split or a merge requested by
+  changing the tablet options of a table, such as `min_tablet_count`. The
+  new options take effect after splits and merges are enabled again.
+* Completing a split or a merge which is in progress. ScyllaDB revokes the
+  decision to split or merge, so the number of tablets of every table stays
+  as it was when the command returned. Split compactions which are already
+  running on nodes continue, see below.
+* Scheduling tablet migrations which prepare a merge by bringing the tablets
+  to be merged to the same nodes and shards. Migrations which are already
+  running complete.
+* The tablet layout normalization which follows a
+  [vnodes-to-tablets migration](https://docs.scylladb.com/manual/master/operating-scylla/procedures/config-change/migrate-vnodes-to-tablets.md).
+  It continues after splits and merges are enabled again.
+
+Split compactions which are already running on nodes are not cancelled. To
+cancel them, run the following command on every node, after disabling splits
+and merges:
+
+```console
+nodetool stop SPLIT
+```
+
+See [nodetool stop](https://docs.scylladb.com/manual/master/operating-scylla/nodetool-commands/stop.md).
+
+Tablet migrations for load balancing, node operations such as adding or
+removing a node, and repair are not affected.
+
+To check the current setting:
+
+```console
+curl -X GET "http://127.0.0.1:10000/storage_service/tablets/resize"
+```
+
+The command prints `true` when splits and merges are enabled, which is the
+default, and `false` when they are disabled.
+
+Tablets of a growing table become larger than the target tablet size while
+splits are disabled, so enable splits and merges again once the emergency is
+over:
+
+```console
+curl -X POST "http://127.0.0.1:10000/storage_service/tablets/resize?enabled=true"
+```
+
+ScyllaDB then resizes the tables according to their current sizes.
+
+
 # tablets.md
 
 # Data Distribution with Tablets
@@ -45076,6 +45317,10 @@ or shards.
 
 The load-balancing process takes place in the background and is performed
 without any service interruption.
+
+Load balancing, and tablet splits and merges, can be disabled for the whole
+cluster, see
+[Disabling Tablet Background Operations](https://docs.scylladb.com/manual/master/operating-scylla/procedures/maintenance/tablet-background-operations.md).
 
 ### Scaling Out
 
@@ -45182,6 +45427,9 @@ See [Configuring a Cluster with CQL](https://docs.scylladb.com/manual/master/cql
 Finally, the computed tablet count is compared with the current tablet count for each table, and if there is
 a difference, a table resize (split or merge) is executed.
 
+Splits and merges can be disabled for the whole cluster in an emergency, see
+[Disabling Tablet Background Operations](https://docs.scylladb.com/manual/master/operating-scylla/procedures/maintenance/tablet-background-operations.md).
+
 <a id="tablets-enable-tablets"></a>
 
 ## Enabling Tablets
@@ -45225,10 +45473,15 @@ WITH replication = {
 ```
 
 #### WARNING
-You cannot ALTER a keyspace to enable or disable tablets.
-The only way to update the tablet support for a keyspace is to DROP it
-(losing the schema and data) and then recreate it after redefining
-the keyspace schema with `tablets = { 'enabled': false }` or
+You cannot enable or disable tablets with ALTER KEYSPACE.
+
+To enable tablets on an existing keyspace, follow the
+[Migrate a Keyspace from Vnodes to Tablets](https://docs.scylladb.com/manual/master/operating-scylla/procedures/config-change/migrate-vnodes-to-tablets.md)
+procedure.
+
+To disable tablets, you must DROP the keyspace (losing its schema and
+data) and recreate it with `tablets = { 'enabled': false }`. You can
+use the same approach to enable tablets by recreating the keyspace with
 `tablets = { 'enabled': true }`.
 
 <a id="keyspace-rf-rack-valid-to-enforce-rack-list"></a>

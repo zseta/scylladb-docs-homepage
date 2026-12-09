@@ -3042,6 +3042,16 @@ through CQL and are automatically applied by all nodes in the cluster. See
 > * **Default value:** `""`
 > * Liveness: `False`
 
+<a id="confprop-initial-cluster-config-file"></a>
+
+### initial_cluster_config_file
+
+> A file with the cluster config a new cluster is created with: ALTER CLUSTER, ALTER DATACENTER and ALTER RACK statements separated by semicolons.     Used only by the node that creates the cluster, which stores the settings before any node serves clients.     Ignored by a node that joins an existing cluster and on every later start; change the configuration of an existing cluster with CQL.     A node whose initial config differs from the one the cluster was created with logs a warning.
+
+> * **Type:** `std::string`
+> * **Default value:** `""`
+> * Liveness: `False`
+
 <a id="confprop-auth-certificate-role-queries"></a>
 
 ### auth_certificate_role_queries
