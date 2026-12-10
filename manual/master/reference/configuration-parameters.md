@@ -587,7 +587,7 @@ through CQL and are automatically applied by all nodes in the cluster. See
 
 ### logstor_compaction_space_floor
 
-> The free space, as a fraction of the logstor disk, at which logstor compaction takes any segment from which it can reclaim space, at logstor_compaction_max_shares. Writes can still use this space.     A smaller value leaves more of the disk for data, but less room for a burst of writes until compaction reclaims again.     It is at least two compaction batches and at most 0.25.
+> The free space, as a fraction of the logstor disk, at which logstor compaction takes any segment from which it can reclaim space, at logstor_compaction_max_shares. Writes can still use this space.     A smaller value leaves more of the disk for data, but less room for a burst of writes until compaction reclaims again.     It is at least 16 segments, or an eighth of a smaller disk, and at most 0.25.
 
 > * **Type:** `double`
 > * **Default value:** `0.03`
@@ -621,6 +621,16 @@ through CQL and are automatically applied by all nodes in the cluster. See
 
 > * **Type:** `float`
 > * **Default value:** `2000`
+> * Liveness: `True`
+
+<a id="confprop-logstor-critical-disk-utilization-level"></a>
+
+### logstor_critical_disk_utilization_level
+
+> Fraction of the usable logstor store of a shard that live data may take. Above it, the shard rejects the writes to logstor tables that add live data with a critical disk utilization error.     A delete or an overwrite of an existing key passes when its record is not larger than the old one, so that the shard can go back under the level.     The usable store is the logstor disk of the shard less the segments that logstor keeps for compaction.     A value of 1 disables the check. The shard ignores a value outside (0, 1] with a warning and keeps the level in effect, which at start is the default.
+
+> * **Type:** `double`
+> * **Default value:** `replica::logstor::default_critical_disk_utilization_level`
 > * Liveness: `True`
 
 <a id="confgroup-cache-and-index-settings"></a>
