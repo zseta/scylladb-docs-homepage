@@ -2730,11 +2730,6 @@ used (i.e., `require_client_auth=optional`), additionally configure
 
 ## Alternator design and implementation
 
-This section provides only a very brief introduction to Alternator’s
-design. A much more detailed document about the features of the DynamoDB
-API and how they are, or could be, implemented in ScyllaDB can be found in:
-[https://docs.google.com/document/d/1i4yjF5OSAazAY_-T8CBce9-2ykW4twx_E_Nt2zDoOVs](https://docs.google.com/document/d/1i4yjF5OSAazAY_-T8CBce9-2ykW4twx_E_Nt2zDoOVs)
-
 Almost all of Alternator’s source code (except some initialization code)
 can be found in the alternator/ subdirectory of ScyllaDB’s source code.
 Extensive functional tests can be found in the test/alternator
@@ -32325,6 +32320,10 @@ To build a self-signed certificate chain, see [generating a self-signed certific
      * `dc` - Encrypts the traffic between the data centers.
      * `rack` - Encrypts the traffic between the racks.
      * `transitional` - Encrypts all outgoing traffic, but allows non-encrypted incoming. Used for upgrading cluster(s) without downtime.
+
+     With `dc` or `rack`, a node whose `listen_address` differs from its `broadcast_address` encrypts all its outgoing traffic,
+     unless `listen_on_broadcast_address` is `true`. A node accepts an unencrypted connection only from an address
+     it knows to belong to a node in the same DC (with `dc`) or the same DC and rack (with `rack`). Other nodes may not know a node’s `listen_address`.
    * `certificate` - A PEM format certificate, either self-signed, or provided by a certificate authority (CA).
    * `keyfile` - The corresponding PEM format key for the certificate.
    * `truststore` - Optional path to a PEM format certificate store of trusted CAs. If not provided, ScyllaDB will attempt to use the system trust store to authenticate certificates.
