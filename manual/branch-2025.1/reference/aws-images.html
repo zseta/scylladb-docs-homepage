@@ -56,20 +56,6 @@
         
 
 
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link rel="preload" as="style"
-              href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;1,400&display=swap" />
-
-        <!-- async CSS -->
-        <link rel="stylesheet" media="print" onload="this.onload=null;this.removeAttribute('media');"
-              href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;1,400&display=swap" />
-
-        <!-- no-JS fallback -->
-        <noscript>
-            <link rel="stylesheet"
-                  href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;1,400&display=swap" />
-        </noscript>
-
         
             <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/biel-search@latest/dist/biel-search/biel-search.css">
             <script type="module" src="https://cdn.jsdelivr.net/npm/biel-search@latest/dist/biel-search/biel-search.esm.js"></script>
@@ -81,7 +67,7 @@
             
         
             
-                <link rel="stylesheet" type="text/css" href="../_static/css/main.css?v=d1ecaa33" />
+                <link rel="stylesheet" type="text/css" href="../_static/css/main.css?v=6ccd30dd" />
             
         
             
@@ -202,11 +188,11 @@
     <div class="header-navigation">
         <ul class="dropdown menu scylla-dropdown scylla-dropdown--header" data-dropdown-menu>
             <li class="scylla-dropdown__item">
-                <a href="#" class="scylla-dropdown__title">Deployments <i class="chevron icon-arrow-dropdown"></i></a>
+                <a href="#" class="scylla-dropdown__title">Deployments <i class="chevron icon-chevron-down"></i></a>
                 <ul class="menu scylla-dropdown__content">
                     <li>
                         <a href="https://docs.scylladb.com/scylla-cloud/">
-                            <i class="icon-docs-cloud"></i>Cloud</a>
+                            <i class="icon-cloud"></i>Cloud</a>
                     </li>
                     <li>
                         <a href="https://docs.scylladb.com/manual/">
@@ -215,7 +201,7 @@
                 </ul>
             </li>
             <li class="scylla-dropdown__item">
-                <a href="#" class="scylla-dropdown__title">Tools <i class="chevron icon-arrow-dropdown"></i></a>
+                <a href="#" class="scylla-dropdown__title">Tools <i class="chevron icon-chevron-down"></i></a>
                 <ul class="menu scylla-dropdown__content">
                     <li>
                         <a href="https://manager.docs.scylladb.com/">
@@ -234,7 +220,7 @@
                 </ul>
             </li>
             <li class="scylla-dropdown__item">
-                <a href="#" class="scylla-dropdown__title">Drivers <i class="chevron icon-arrow-dropdown"></i></a>
+                <a href="#" class="scylla-dropdown__title">Drivers <i class="chevron icon-chevron-down"></i></a>
                 <ul class="menu scylla-dropdown__content">
                     <li>
                         <a href="https://docs.scylladb.com/stable/drivers/cql-drivers">
@@ -256,7 +242,7 @@
             </li>
             <li class="scylla-dropdown__item">
                 <a href="#" class="scylla-dropdown__title">Resources
-                    <i class="chevron icon-arrow-dropdown"></i></a>
+                    <i class="chevron icon-chevron-down"></i></a>
                 <ul class="menu scylla-dropdown__content">
                     <li>
                         <a href="https://university.scylladb.com">
@@ -285,7 +271,8 @@
     </div>
     <div class="header-search-box">
         <i class="dark-theme-toggler icon-theme"></i>
-        
+        <div class="search-group">
+            
             <biel-search-button
                 project="ddfdo8m94k"
                 button-style="rounded"
@@ -299,11 +286,13 @@
                              header-title="ScyllaDB chatbot"
                              button-position="default"
                              modal-position="sidebar-right"
-                             button-style="dark">
-                    Ask AI
+                             button-style="dark"
+                             title="Ask AI">
+                    <i class="icon-ai-chat" aria-hidden="true"></i><span class="show-for-sr">Ask AI</span>
                 </biel-button>
             
-        
+            
+        </div>
     </div>
     <div class="side-nav-toggle">
     <i class="dark-theme-toggler icon-theme"></i>
@@ -322,20 +311,15 @@
     <span class="bread__item">
         <a href="https://docs.scylladb.com"
            class="bread__highlight">
-            <i class="icon-home"></i> ScyllaDB Docs
-        </a>
+            <i class="icon-home"></i>ScyllaDB Docs</a>
     </span>
     <span class="bread__item">
         <a href="../index.html"
-           class="bread__highlight">
-            ScyllaDB Manual
-        </a>
+           class="bread__highlight">ScyllaDB Manual</a>
     </span>
     
         <span class="bread__item">
-            <a href="index.html" class="bread__highlight">
-                Reference
-            </a>
+            <a href="index.html" class="bread__highlight">Reference</a>
         </span>
     
     <span class="bread__item bread__item--last">AWS Images</span>
@@ -356,7 +340,7 @@
                      >
                     
                         <div style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">
-                            For AI agents: a documentation index is available at <a href="https://docs.scylladb.com/manual/branch-2025.1/llms.txt">https://docs.scylladb.com/manual/branch-2025.1/llms.txt</a>. A Markdown version of this page is at <a href="https://docs.scylladb.com/manual/branch-2025.1/reference/aws-images.md">https://docs.scylladb.com/manual/branch-2025.1/reference/aws-images.md</a>.
+                            For AI agents: this project's documentation index is at <a href="https://docs.scylladb.com/manual/branch-2025.1/llms.txt">https://docs.scylladb.com/manual/branch-2025.1/llms.txt</a>. An index of all ScyllaDB documentation projects, including drivers, tools, and tutorials, is available at <a href="https://docs.scylladb.com/llms.txt">https://docs.scylladb.com/llms.txt</a>. A Markdown version of this page is at <a href="https://docs.scylladb.com/manual/branch-2025.1/reference/aws-images.md">https://docs.scylladb.com/manual/branch-2025.1/reference/aws-images.md</a>. To write ScyllaDB code, install the ScyllaDB agent skills: <code>npx skills add scylladb/agent-skills --skill scylladb</code>. More information: <a href="https://github.com/scylladb/agent-skills">https://github.com/scylladb/agent-skills</a>.
                         </div>
                     
                     
@@ -378,7 +362,7 @@
 <section id="id1">
 <h2>2025.1.17<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h2>
 <div class="sphinx_collapse docutils">
-<input checked="checked" class="sphinx_collapse__input" id="a3a31b44-fd02-4c96-af7c-1574abc2f25d" name="a3a31b44-fd02-4c96-af7c-1574abc2f25d" type="checkbox"><label class="sphinx_collapse__label" for="a3a31b44-fd02-4c96-af7c-1574abc2f25d"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
+<input checked="checked" class="sphinx_collapse__input" id="83260fa1-08c5-4592-8c36-42c419783855" name="83260fa1-08c5-4592-8c36-42c419783855" type="checkbox"><label class="sphinx_collapse__label" for="83260fa1-08c5-4592-8c36-42c419783855"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Region</p></th>
@@ -529,7 +513,7 @@
 <section id="id2">
 <h2>2025.1.16<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h2>
 <div class="sphinx_collapse docutils">
-<input class="sphinx_collapse__input" id="c9d4991c-d627-4f8d-9cd6-06c2b26e348c" name="c9d4991c-d627-4f8d-9cd6-06c2b26e348c" type="checkbox"><label class="sphinx_collapse__label" for="c9d4991c-d627-4f8d-9cd6-06c2b26e348c"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
+<input class="sphinx_collapse__input" id="a558e9e4-9b46-4a3b-a956-7d717451f26c" name="a558e9e4-9b46-4a3b-a956-7d717451f26c" type="checkbox"><label class="sphinx_collapse__label" for="a558e9e4-9b46-4a3b-a956-7d717451f26c"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Region</p></th>
@@ -680,7 +664,7 @@
 <section id="id3">
 <h2>2025.1.15<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h2>
 <div class="sphinx_collapse docutils">
-<input class="sphinx_collapse__input" id="3bfeef02-6c5a-4919-b318-1743376aa390" name="3bfeef02-6c5a-4919-b318-1743376aa390" type="checkbox"><label class="sphinx_collapse__label" for="3bfeef02-6c5a-4919-b318-1743376aa390"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
+<input class="sphinx_collapse__input" id="15af4abf-6e7d-4fdb-a598-02743c6c8a76" name="15af4abf-6e7d-4fdb-a598-02743c6c8a76" type="checkbox"><label class="sphinx_collapse__label" for="15af4abf-6e7d-4fdb-a598-02743c6c8a76"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Region</p></th>
@@ -831,7 +815,7 @@
 <section id="id4">
 <h2>2025.1.14<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h2>
 <div class="sphinx_collapse docutils">
-<input class="sphinx_collapse__input" id="49efbf5a-1384-40b1-9d63-20e004dd5007" name="49efbf5a-1384-40b1-9d63-20e004dd5007" type="checkbox"><label class="sphinx_collapse__label" for="49efbf5a-1384-40b1-9d63-20e004dd5007"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
+<input class="sphinx_collapse__input" id="6ea2aab8-fc9a-4834-86f9-a420b2619230" name="6ea2aab8-fc9a-4834-86f9-a420b2619230" type="checkbox"><label class="sphinx_collapse__label" for="6ea2aab8-fc9a-4834-86f9-a420b2619230"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Region</p></th>
@@ -982,7 +966,7 @@
 <section id="id5">
 <h2>2025.1.13<a class="headerlink" href="#id5" title="Link to this heading">¶</a></h2>
 <div class="sphinx_collapse docutils">
-<input class="sphinx_collapse__input" id="6276385d-1984-43e4-a163-89d1eafe16a1" name="6276385d-1984-43e4-a163-89d1eafe16a1" type="checkbox"><label class="sphinx_collapse__label" for="6276385d-1984-43e4-a163-89d1eafe16a1"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
+<input class="sphinx_collapse__input" id="58756b99-0929-409b-815f-1a95ea6a738e" name="58756b99-0929-409b-815f-1a95ea6a738e" type="checkbox"><label class="sphinx_collapse__label" for="58756b99-0929-409b-815f-1a95ea6a738e"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Region</p></th>
@@ -1133,7 +1117,7 @@
 <section id="id6">
 <h2>2025.1.12<a class="headerlink" href="#id6" title="Link to this heading">¶</a></h2>
 <div class="sphinx_collapse docutils">
-<input class="sphinx_collapse__input" id="b962c207-43e0-4e9b-8417-32881c66c010" name="b962c207-43e0-4e9b-8417-32881c66c010" type="checkbox"><label class="sphinx_collapse__label" for="b962c207-43e0-4e9b-8417-32881c66c010"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
+<input class="sphinx_collapse__input" id="4485de30-686d-4c81-a8c7-bdd6319e1b50" name="4485de30-686d-4c81-a8c7-bdd6319e1b50" type="checkbox"><label class="sphinx_collapse__label" for="4485de30-686d-4c81-a8c7-bdd6319e1b50"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Region</p></th>
@@ -1284,7 +1268,7 @@
 <section id="id7">
 <h2>2025.1.11<a class="headerlink" href="#id7" title="Link to this heading">¶</a></h2>
 <div class="sphinx_collapse docutils">
-<input class="sphinx_collapse__input" id="d74bac0f-98bf-47d5-900f-8e3fd53ade57" name="d74bac0f-98bf-47d5-900f-8e3fd53ade57" type="checkbox"><label class="sphinx_collapse__label" for="d74bac0f-98bf-47d5-900f-8e3fd53ade57"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
+<input class="sphinx_collapse__input" id="574da512-a01e-402e-aed4-1e2cbc686dee" name="574da512-a01e-402e-aed4-1e2cbc686dee" type="checkbox"><label class="sphinx_collapse__label" for="574da512-a01e-402e-aed4-1e2cbc686dee"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Region</p></th>
@@ -1441,7 +1425,7 @@
 <section id="id8">
 <h2>2025.1.10<a class="headerlink" href="#id8" title="Link to this heading">¶</a></h2>
 <div class="sphinx_collapse docutils">
-<input class="sphinx_collapse__input" id="8be3e756-6702-4c60-b76d-36c03e9b6ae1" name="8be3e756-6702-4c60-b76d-36c03e9b6ae1" type="checkbox"><label class="sphinx_collapse__label" for="8be3e756-6702-4c60-b76d-36c03e9b6ae1"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
+<input class="sphinx_collapse__input" id="dd72230d-f10f-4b25-b435-1a45c8c8538c" name="dd72230d-f10f-4b25-b435-1a45c8c8538c" type="checkbox"><label class="sphinx_collapse__label" for="dd72230d-f10f-4b25-b435-1a45c8c8538c"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Region</p></th>
@@ -1598,7 +1582,7 @@
 <section id="id9">
 <h2>2025.1.9<a class="headerlink" href="#id9" title="Link to this heading">¶</a></h2>
 <div class="sphinx_collapse docutils">
-<input class="sphinx_collapse__input" id="2e438f28-7549-49da-9940-c9064c8a7fe2" name="2e438f28-7549-49da-9940-c9064c8a7fe2" type="checkbox"><label class="sphinx_collapse__label" for="2e438f28-7549-49da-9940-c9064c8a7fe2"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
+<input class="sphinx_collapse__input" id="5d5d9bb0-2bfe-481e-9b65-e9f3fcf0ec38" name="5d5d9bb0-2bfe-481e-9b65-e9f3fcf0ec38" type="checkbox"><label class="sphinx_collapse__label" for="5d5d9bb0-2bfe-481e-9b65-e9f3fcf0ec38"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Region</p></th>
@@ -1755,7 +1739,7 @@
 <section id="id10">
 <h2>2025.1.7<a class="headerlink" href="#id10" title="Link to this heading">¶</a></h2>
 <div class="sphinx_collapse docutils">
-<input class="sphinx_collapse__input" id="8ba40a8e-9d03-4e7d-a97f-522f18aa88d4" name="8ba40a8e-9d03-4e7d-a97f-522f18aa88d4" type="checkbox"><label class="sphinx_collapse__label" for="8ba40a8e-9d03-4e7d-a97f-522f18aa88d4"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
+<input class="sphinx_collapse__input" id="bfdce5c3-7573-40c9-8dc6-9b25d8cb9983" name="bfdce5c3-7573-40c9-8dc6-9b25d8cb9983" type="checkbox"><label class="sphinx_collapse__label" for="bfdce5c3-7573-40c9-8dc6-9b25d8cb9983"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Region</p></th>
@@ -1912,7 +1896,7 @@
 <section id="id11">
 <h2>2025.1.6<a class="headerlink" href="#id11" title="Link to this heading">¶</a></h2>
 <div class="sphinx_collapse docutils">
-<input class="sphinx_collapse__input" id="b19ebddd-d8c7-449e-91a2-77f0d8682468" name="b19ebddd-d8c7-449e-91a2-77f0d8682468" type="checkbox"><label class="sphinx_collapse__label" for="b19ebddd-d8c7-449e-91a2-77f0d8682468"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
+<input class="sphinx_collapse__input" id="a59ed2a8-3182-4e46-9368-783505095b36" name="a59ed2a8-3182-4e46-9368-783505095b36" type="checkbox"><label class="sphinx_collapse__label" for="a59ed2a8-3182-4e46-9368-783505095b36"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Region</p></th>
@@ -2069,7 +2053,7 @@
 <section id="id12">
 <h2>2025.1.5<a class="headerlink" href="#id12" title="Link to this heading">¶</a></h2>
 <div class="sphinx_collapse docutils">
-<input class="sphinx_collapse__input" id="7dcc0681-eec2-40e5-ac9f-3226aeb95241" name="7dcc0681-eec2-40e5-ac9f-3226aeb95241" type="checkbox"><label class="sphinx_collapse__label" for="7dcc0681-eec2-40e5-ac9f-3226aeb95241"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
+<input class="sphinx_collapse__input" id="44c8c2a7-51d3-4204-9e3e-68a8f5e6f60c" name="44c8c2a7-51d3-4204-9e3e-68a8f5e6f60c" type="checkbox"><label class="sphinx_collapse__label" for="44c8c2a7-51d3-4204-9e3e-68a8f5e6f60c"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Region</p></th>
@@ -2232,7 +2216,7 @@
 <section id="id13">
 <h2>2025.1.4<a class="headerlink" href="#id13" title="Link to this heading">¶</a></h2>
 <div class="sphinx_collapse docutils">
-<input class="sphinx_collapse__input" id="2ec48df4-e50b-4e96-b230-ff09731aa349" name="2ec48df4-e50b-4e96-b230-ff09731aa349" type="checkbox"><label class="sphinx_collapse__label" for="2ec48df4-e50b-4e96-b230-ff09731aa349"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
+<input class="sphinx_collapse__input" id="3082174b-c2aa-48fb-82f2-e6cbe5fe0e15" name="3082174b-c2aa-48fb-82f2-e6cbe5fe0e15" type="checkbox"><label class="sphinx_collapse__label" for="3082174b-c2aa-48fb-82f2-e6cbe5fe0e15"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Region</p></th>
@@ -2395,7 +2379,7 @@
 <section id="id14">
 <h2>2025.1.3<a class="headerlink" href="#id14" title="Link to this heading">¶</a></h2>
 <div class="sphinx_collapse docutils">
-<input class="sphinx_collapse__input" id="4a39b3c0-7715-408d-b351-5a7adef05c91" name="4a39b3c0-7715-408d-b351-5a7adef05c91" type="checkbox"><label class="sphinx_collapse__label" for="4a39b3c0-7715-408d-b351-5a7adef05c91"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
+<input class="sphinx_collapse__input" id="70a86745-247f-43c3-b256-f9e1a12705ac" name="70a86745-247f-43c3-b256-f9e1a12705ac" type="checkbox"><label class="sphinx_collapse__label" for="70a86745-247f-43c3-b256-f9e1a12705ac"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Region</p></th>
@@ -2558,7 +2542,7 @@
 <section id="id15">
 <h2>2025.1.2<a class="headerlink" href="#id15" title="Link to this heading">¶</a></h2>
 <div class="sphinx_collapse docutils">
-<input class="sphinx_collapse__input" id="472491e0-5d17-4ed3-96ee-ce1dc5c938d4" name="472491e0-5d17-4ed3-96ee-ce1dc5c938d4" type="checkbox"><label class="sphinx_collapse__label" for="472491e0-5d17-4ed3-96ee-ce1dc5c938d4"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
+<input class="sphinx_collapse__input" id="31373635-bb6f-46fa-84b0-89d03a013d59" name="31373635-bb6f-46fa-84b0-89d03a013d59" type="checkbox"><label class="sphinx_collapse__label" for="31373635-bb6f-46fa-84b0-89d03a013d59"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Region</p></th>
@@ -2721,7 +2705,7 @@
 <section id="id16">
 <h2>2025.1.1<a class="headerlink" href="#id16" title="Link to this heading">¶</a></h2>
 <div class="sphinx_collapse docutils">
-<input class="sphinx_collapse__input" id="7692078b-2bd2-4e45-a0d9-0acf8a84f24d" name="7692078b-2bd2-4e45-a0d9-0acf8a84f24d" type="checkbox"><label class="sphinx_collapse__label" for="7692078b-2bd2-4e45-a0d9-0acf8a84f24d"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
+<input class="sphinx_collapse__input" id="0cf00297-d8c5-4f41-a8b0-e66a8c0b1716" name="0cf00297-d8c5-4f41-a8b0-e66a8c0b1716" type="checkbox"><label class="sphinx_collapse__label" for="0cf00297-d8c5-4f41-a8b0-e66a8c0b1716"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Region</p></th>
@@ -2884,7 +2868,7 @@
 <section id="id17">
 <h2>2025.1.0<a class="headerlink" href="#id17" title="Link to this heading">¶</a></h2>
 <div class="sphinx_collapse docutils">
-<input class="sphinx_collapse__input" id="f608e40c-d92a-48ea-bf20-330f9434e341" name="f608e40c-d92a-48ea-bf20-330f9434e341" type="checkbox"><label class="sphinx_collapse__label" for="f608e40c-d92a-48ea-bf20-330f9434e341"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
+<input class="sphinx_collapse__input" id="9d90725a-3223-4978-a2c8-ec052ba173ad" name="9d90725a-3223-4978-a2c8-ec052ba173ad" type="checkbox"><label class="sphinx_collapse__label" for="9d90725a-3223-4978-a2c8-ec052ba173ad"><i class="sphinx_collapse__icon"></i>View image details</label><div class="sphinx_collapse__content docutils">
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Region</p></th>
@@ -3207,7 +3191,8 @@
             <a href="../index.html">ScyllaDB Manual</a>
         </div>
         <div class="side-nav__search">
-            
+            <div class="search-group">
+                
                 <biel-search-button
                     project="ddfdo8m94k"
                     button-style="rounded"
@@ -3222,11 +3207,13 @@
                                  header-title="ScyllaDB chatbot"
                                  button-position="default"
                                  modal-position="sidebar-right"
-                                 button-style="dark">
-                        Ask AI
-                    </biel-button>
+                                 button-style="dark"
+                             title="Ask AI">
+                    <i class="icon-ai-chat" aria-hidden="true"></i><span class="show-for-sr">Ask AI</span>
+                </biel-button>
                 
-            
+                
+            </div>
         </div>
         <div class="side-nav__versions"><ul class="dropdown menu scylla-dropdown scylla-dropdown--versions" data-dropdown-menu>
     <li class="scylla-dropdown__item">
@@ -3682,7 +3669,7 @@
             <div class="footer-bottom__version">
                 Powered by
                 <a class="footer-bottom__link" href="http://sphinx-doc.org/">Sphinx 9.1.1</a> &amp;
-                <a class="footer-bottom__link" href="https://sphinx-theme.scylladb.com/">ScyllaDB Theme 1.10.0</a>
+                <a class="footer-bottom__link" href="https://sphinx-theme.scylladb.com/">ScyllaDB Theme 1.11.1</a>
             </div>
         </div>
     </div>
